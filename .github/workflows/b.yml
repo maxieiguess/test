@@ -1,0 +1,18 @@
+name: b
+on: [workflow_dispatch]
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 gcc-mips-linux-gnu gcc-mipsel-linux-gnu gcc-arm-linux-gnueabi gcc-aarch64-linux-gnu
+      - run: |
+          mkdir o
+          F='-Os -s -DC2_HOST="maxieiguess.duckdns.org" -DC2_PORT=8080'
+          x86_64-w64-mingw32-gcc $F -static -o o/bot64.exe bot.c -lws2_32
+          mips-linux-gnu-gcc $F -static -pthread -o o/bot.mips bot.c
+          mipsel-linux-gnu-gcc $F -static -pthread -o o/bot.mpsl bot.c
+          arm-linux-gnueabi-gcc $F -static -pthread -o o/bot.arm bot.c
+          aarch64-linux-gnu-gcc $F -static -pthread -o o/bot.arm64 bot.c
+      - uses: actions/upload-artifact@v4
+        with: {name: b, path: o/}
